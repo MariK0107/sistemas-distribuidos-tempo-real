@@ -1,0 +1,13 @@
+.env
+.env.*
+!/.env.example
+!/.env.local.example
+__pycache__/
+*.py[cod]
+.venv/
+.cache/
+/temp/
+site/
+*.log
+.DS_Store
+Thumbs.db
