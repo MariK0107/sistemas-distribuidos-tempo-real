@@ -1,0 +1,71 @@
+
+services:
+  provider:
+    image: ${LDAP_IMAGE}
+    container_name: openldap-provider
+    hostname: provider
+    restart: unless-stopped
+
+    environment:
+      LDAP_INIT_ORG_DN: ${LDAP_INIT_ORG_DN}
+      LDAP_INIT_ORG_NAME: ${LDAP_INIT_ORG_NAME}
+      LDAP_INIT_ROOT_USER_DN: ${LDAP_INIT_ROOT_USER_DN}
+      LDAP_INIT_ROOT_USER_PW: ${LDAP_INIT_ROOT_USER_PW}
+      LDAP_INIT_REPLICATION_ROLE: provider
+      LDAP_TLS_VERIFY_CLIENT: "never"
+
+    ports:
+      - "${LDAP_PROVIDER_PORT}:389"
+      - "1636:636"
+
+    volumes:
+      - provider-config:/etc/ldap/slapd.d
+      - provider-data:/var/lib/ldap
+      - ./certs/provider.crt:/run/secrets/ldap/server.crt:ro
+      - ./certs/provider.key:/run/secrets/ldap/server.key:ro
+      - ./certs/replication-password:/run/secrets/ldap-replication-password:ro
+
+    networks:
+      - ldap-network
+
+  consumer:
+    image: ${LDAP_IMAGE}
+    container_name: openldap-consumer
+    hostname: consumer
+    restart: unless-stopped
+
+    environment:
+      LDAP_INIT_ORG_DN: ${LDAP_INIT_ORG_DN}
+      LDAP_INIT_ORG_NAME: ${LDAP_INIT_ORG_NAME}
+      LDAP_INIT_ROOT_USER_DN: ${LDAP_INIT_ROOT_USER_DN}
+      LDAP_INIT_ROOT_USER_PW: ${LDAP_INIT_ROOT_USER_PW}
+      LDAP_INIT_REPLICATION_ROLE: consumer
+      LDAP_INIT_REPLICATION_PROVIDER_URI: ldaps://provider
+
+    ports:
+      - "${LDAP_CONSUMER_PORT}:389"
+      - "2636:636"
+
+    volumes:
+      - consumer-config:/etc/ldap/slapd.d
+      - consumer-data:/var/lib/ldap
+      - ./certs/consumer.crt:/run/secrets/ldap/server.crt:ro
+      - ./certs/consumer.key:/run/secrets/ldap/server.key:ro
+      - ./certs/ca.crt:/run/secrets/ldap/ca.crt:ro
+      - ./certs/replication-password:/run/secrets/ldap-replication-password:ro
+
+    depends_on:
+      - provider
+
+    networks:
+      - ldap-network
+
+networks:
+  ldap-network:
+    driver: bridge
+
+volumes:
+  provider-config:
+  provider-data:
+  consumer-config:
+  consumer-data:

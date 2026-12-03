@@ -1,0 +1,8 @@
+dn: uid=teste-replicacao,ou=External,ou=Users,dc=sdtr,dc=uniube,dc=br
+objectClass: top
+objectClass: inetOrgPerson
+uid: teste-replicacao
+cn: Teste Replicacao
+sn: Replicacao
+givenName: Teste
+mail: teste-replicacao@example.com
